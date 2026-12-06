@@ -24,6 +24,12 @@ import androidx.lifecycle.lifecycleScope
 import com.example.komoora.data.AppDatabase
 import com.example.komoora.data.entity.FavoriteEntity
 import kotlinx.coroutines.launch
+import android.util.Log
+import androidx.lifecycle.lifecycleScope
+import com.example.komoora.data.api.RetrofitClient
+import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
+
 
 class HomeFragment : Fragment() {
 
@@ -165,8 +171,74 @@ class HomeFragment : Fragment() {
         binding.btnSouvenir.setOnClickListener {
             bukaKategori(4)
         }
-
+        testSupabaseWisata()
+        testSupabaseNearby()
     }
+
+    private fun testSupabaseNearby() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val nearbyList =
+                    RetrofitClient.service.getTempatTerdekat(
+                        apiKey = RetrofitClient.API_KEY,
+                        wisataIdFilter = "eq.1"
+                    )
+
+                Log.d(
+                    "KOMOORA_NEARBY",
+                    "Berhasil mengambil ${nearbyList.size} rekomendasi"
+                )
+
+                nearbyList.forEach { tempat ->
+                    Log.d(
+                        "KOMOORA_NEARBY",
+                        "Nama: ${tempat.nama} | " +
+                                "Tipe: ${tempat.tipe} | " +
+                                "Alamat: ${tempat.alamat}"
+                    )
+                }
+
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(
+                    "KOMOORA_NEARBY",
+                    "Gagal mengambil rekomendasi",
+                    e
+                )
+            }
+        }
+    }
+
+    private fun testSupabaseWisata() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val wisataList = RetrofitClient.service.getWisata(
+                    apiKey = RetrofitClient.API_KEY
+                )
+
+                Log.d(
+                    "KOMOORA_API",
+                    "Berhasil mengambil ${wisataList.size} data wisata"
+                )
+
+                wisataList.forEach { wisata ->
+                    Log.d(
+                        "KOMOORA_API",
+                        "ID: ${wisata.id} | Nama: ${wisata.nama} | Kategori: ${wisata.kategori}"
+                    )
+                }
+
+            } catch (e: Exception) {
+                Log.e(
+                    "KOMOORA_API",
+                    "Gagal mengambil data wisata",
+                    e
+                )
+            }
+        }
+    }
+
 
     private fun updateFavoriteIcon() {
 
