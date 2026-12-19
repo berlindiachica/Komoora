@@ -22,7 +22,6 @@ class LoginActivity : AppCompatActivity() {
             val password = binding.etPassword.text.toString()
 
             if (username.isNotEmpty() && username == password) {
-
                 val editor = sharedPref.edit()
                 editor.putBoolean("isLogin", true)
                 editor.putString("username", username)
@@ -31,9 +30,7 @@ class LoginActivity : AppCompatActivity() {
                 val intent = Intent(this, BaseActivity::class.java)
                 startActivity(intent)
                 finish()
-
             } else {
-
                 AlertDialog.Builder(this)
                     .setTitle("Login Gagal")
                     .setMessage("Silakan periksa e-mail dan password kamu.")

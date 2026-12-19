@@ -34,7 +34,6 @@
                     android:layout_height="match_parent"
                     android:background="#22001D35" />
 
-
                 <!-- Search -->
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -71,7 +70,7 @@
                         android:paddingStart="4dp"
                         android:singleLine="true"
                         android:textColor="#333333"
-                        android:textColorHint="#999999"
+                        android:textColorHint="#7B8794"
                         android:textSize="18sp" />
 
                 </LinearLayout>
@@ -88,7 +87,6 @@
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
                 android:paddingBottom="24dp">
-
 
                 <!-- Kategori -->
                 <HorizontalScrollView
@@ -200,7 +198,7 @@
                                     android:src="@drawable/ic_heart"
                                     android:padding="8dp"
                                     android:contentDescription="Favorite Komodo Island"
-                                    app:tint="#D9D9D9" />
+                                    app:tint="#98A2B3" />
                             </FrameLayout>
 
                             <LinearLayout
@@ -279,7 +277,7 @@
                                     android:src="@drawable/ic_heart"
                                     android:padding="8dp"
                                     android:contentDescription="Favorite Pink Beach"
-                                    app:tint="#D9D9D9" />
+                                    app:tint="#98A2B3" />
                             </FrameLayout>
 
                             <LinearLayout
@@ -358,7 +356,7 @@
                                     android:src="@drawable/ic_heart"
                                     android:padding="8dp"
                                     android:contentDescription="Favorite Oenesu Waterfall"
-                                    app:tint="#D9D9D9" />
+                                    app:tint="#98A2B3" />
                             </FrameLayout>
 
                             <LinearLayout
@@ -437,7 +435,7 @@
                                     android:src="@drawable/ic_heart"
                                     android:padding="8dp"
                                     android:contentDescription="Favorite Waerebo Village"
-                                    app:tint="#D9D9D9" />
+                                    app:tint="#98A2B3" />
                             </FrameLayout>
 
                             <LinearLayout
@@ -516,7 +514,7 @@
                                     android:src="@drawable/ic_heart"
                                     android:padding="8dp"
                                     android:contentDescription="Favorite Labuan Bajo"
-                                    app:tint="#D9D9D9" />
+                                    app:tint="#98A2B3" />
                             </FrameLayout>
 
                             <LinearLayout
@@ -595,7 +593,7 @@
                                     android:src="@drawable/ic_heart"
                                     android:padding="8dp"
                                     android:contentDescription="Favorite Bolok Crystal Cave"
-                                    app:tint="#D9D9D9" />
+                                    app:tint="#98A2B3" />
                             </FrameLayout>
 
                             <LinearLayout
