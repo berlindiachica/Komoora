@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MyBookingsActivity : AppCompatActivity() {
+
     private lateinit var binding: ActivityMyBookingsBinding
     private lateinit var adapter: MyBookingAdapter
 
@@ -25,7 +26,11 @@ class MyBookingsActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         binding.btnBackMyBookings.setOnClickListener { finish() }
-        adapter = MyBookingAdapter { booking -> confirmCancellation(booking) }
+
+        adapter = MyBookingAdapter { booking ->
+            confirmCancellation(booking)
+        }
+
         binding.rvMyBookings.layoutManager = LinearLayoutManager(this)
         binding.rvMyBookings.adapter = adapter
     }
@@ -39,31 +44,54 @@ class MyBookingsActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val bookings = withContext(Dispatchers.IO) {
-                    BookingLocalDatabase.getInstance(applicationContext).bookingDao().getAll()
+                    BookingLocalDatabase.getInstance(applicationContext)
+                        .bookingDao()
+                        .getAll()
                 }
+
                 adapter.submitBookings(bookings)
-                binding.tvEmptyBookings.isVisible = bookings.isEmpty()
+                binding.tvMyBookingsCount.text = when (bookings.size) {
+                    0 -> "Belum ada rencana yang tersimpan"
+                    1 -> "1 rencana tersimpan di perangkat"
+                    else -> "${bookings.size} rencana tersimpan di perangkat"
+                }
+                binding.emptyBookingsState.isVisible = bookings.isEmpty()
+                binding.rvMyBookings.isVisible = bookings.isNotEmpty()
             } catch (e: Exception) {
-                Toast.makeText(this@MyBookingsActivity, "Gagal membaca riwayat booking", Toast.LENGTH_SHORT).show()
+                binding.tvMyBookingsCount.text = "Riwayat rencana belum dapat dimuat"
+                binding.emptyBookingsState.isVisible = false
+                Toast.makeText(
+                    this@MyBookingsActivity,
+                    "Gagal membaca riwayat rencana menginap",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
 
     private fun confirmCancellation(booking: LocalBookingEntity) {
         AlertDialog.Builder(this)
-            .setTitle("Batalkan rencana booking?")
-            .setMessage("Pemesanan ini hanya tersimpan di perangkat dan bukan reservasi hotel resmi.")
+            .setTitle("Batalkan rencana?")
+            .setMessage(
+                "Rencana menginap di ${booking.hotelName} akan ditandai sebagai dibatalkan. " +
+                    "Data ini hanya tersimpan di perangkat."
+            )
             .setNegativeButton("Kembali", null)
-            .setPositiveButton("Batalkan") { _, _ ->
+            .setPositiveButton("Ya, batalkan") { _, _ ->
                 lifecycleScope.launch {
                     try {
                         withContext(Dispatchers.IO) {
                             BookingLocalDatabase.getInstance(applicationContext)
-                                .bookingDao().cancel(booking.id)
+                                .bookingDao()
+                                .cancel(booking.id)
                         }
                         loadBookings()
                     } catch (e: Exception) {
-                        Toast.makeText(this@MyBookingsActivity, "Gagal membatalkan booking", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            this@MyBookingsActivity,
+                            "Gagal membatalkan rencana",
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                 }
             }

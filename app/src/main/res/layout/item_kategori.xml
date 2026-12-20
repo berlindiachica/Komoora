@@ -19,6 +19,8 @@
             android:layout_width="0dp"
             android:layout_height="140dp"
             android:contentDescription="Gambar kategori wisata"
+            android:background="@drawable/bg_category_image_rounded"
+            android:clipToOutline="true"
             android:scaleType="centerCrop"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"

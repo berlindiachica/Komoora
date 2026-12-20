@@ -28,7 +28,7 @@ object DestinationData {
             imageResId = R.drawable.recommend_labuan_bajo
         ),
         Destination(
-            id = "komodo_island",
+            id = "pulau_komodo",
             name = "Komodo Island",
             location = "Manggarai Barat, Nusa Tenggara Timur",
             price = "$ 50",
@@ -58,7 +58,7 @@ object DestinationData {
             imageResId = R.drawable.recommend_waterfall
         ),
         Destination(
-            id = "waerebo_village",
+            id = "desa_adat_wae_rebo",
             name = "Waerebo Village",
             location = "Manggarai, Nusa Tenggara Timur",
             price = "$ 30",

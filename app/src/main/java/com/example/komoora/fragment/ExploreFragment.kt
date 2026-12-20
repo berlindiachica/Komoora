@@ -1,4 +1,3 @@
-
 package com.example.komoora.fragment
 
 import android.content.res.ColorStateList
@@ -9,88 +8,95 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageButton
 import android.widget.Toast
-import androidx.lifecycle.lifecycleScope
-import com.example.komoora.data.FavoriteManager
-import com.example.komoora.data.entity.FavoriteEntity
-import kotlinx.coroutines.launch
+import android.util.Log
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.GridLayoutManager
+import com.example.komoora.R
+import com.example.komoora.adapter.KategoriItemAdapter
+import com.example.komoora.data.AppDatabase
+import com.example.komoora.data.CatalogFallbackData
 import com.example.komoora.data.DestinationNavigation
+import com.example.komoora.data.FavoriteManager
+import com.example.komoora.data.KategoriItemModel
+import com.example.komoora.data.PlaceRepository
+import com.example.komoora.data.entity.FavoriteEntity
+import com.example.komoora.data.model.PlaceApiModel
 import com.example.komoora.databinding.FragmentExplorationBinding
 import com.google.android.material.chip.Chip
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 class ExploreFragment : Fragment() {
 
     private var _binding: FragmentExplorationBinding? = null
     private val binding get() = _binding!!
 
-    // Menyimpan kategori dan teks pencarian yang dipilih
     private var selectedCategory = "All"
     private var searchText = ""
+    private var allExploreItems: List<KategoriItemModel> = emptyList()
+    private var catalogSourceLabel: String = "Data lokal"
 
-    // Daftar Chip kategori
     private lateinit var categoryChips: List<Chip>
     private lateinit var favoriteManager: FavoriteManager
-    private var favoriteButtons: List<Pair<ImageButton, FavoriteEntity>> = emptyList()
+    private var exploreAdapter: KategoriItemAdapter? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-
-        // Menggunakan ViewBinding
-        _binding = FragmentExplorationBinding.inflate(
-            inflater,
-            container,
-            false
-        )
-
+        _binding = FragmentExplorationBinding.inflate(inflater, container, false)
         return binding.root
     }
 
-    override fun onViewCreated(
-        view: View,
-        savedInstanceState: Bundle?
-    ) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // 1. Inisialisasi ChipGroup
+        favoriteManager = FavoriteManager(requireContext())
+
         categoryChips = listOf(
             binding.chipAll,
-            binding.chipBeach,
-            binding.chipIsland,
-            binding.chipNature,
-            binding.chipVillage
+            binding.chipWisata,
+            binding.chipHotel,
+            binding.chipKuliner,
+            binding.chipBudaya,
+            binding.chipSouvenir
         )
-
-        // 2. Mengatur warna Chip
         updateChipColors()
 
-        // 3. Mengatur pilihan kategori menggunakan ChipGroup
-        binding.chipGroupFilter.setOnCheckedStateChangeListener { group, checkedIds ->
-
-            val selectedChipId = checkedIds.firstOrNull()
-
-            if (selectedChipId != null) {
-
-                val selectedChip = group.findViewById<Chip>(
-                    selectedChipId
-                )
-
-                selectedCategory = selectedChip.text.toString()
-
-                updateChipColors()
-
-                filterDestinations()
+        exploreAdapter = KategoriItemAdapter(
+            itemList = emptyList(),
+            onItemClick = { selectedItem ->
+                if (selectedItem.slug.isNotBlank()) {
+                    DestinationNavigation.openDetail(
+                        requireContext(),
+                        selectedItem.slug
+                    )
+                }
+            },
+            onFavoriteClick = { selectedItem ->
+                toggleFavorite(selectedItem)
             }
+        )
+
+        binding.rvExplorePlaces.apply {
+            layoutManager = GridLayoutManager(requireContext(), 2)
+            adapter = exploreAdapter
+            isNestedScrollingEnabled = true
         }
 
-        // 4. Fitur pencarian destinasi
+        binding.chipGroupFilter.setOnCheckedStateChangeListener { group, checkedIds ->
+            val selectedChipId = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            val selectedChip = group.findViewById<Chip>(selectedChipId)
+            selectedCategory = selectedChip.text.toString()
+            updateChipColors()
+            filterDestinations()
+        }
+
         binding.etSearchDestination.addTextChangedListener(
             object : TextWatcher {
-
                 override fun beforeTextChanged(
                     s: CharSequence?,
                     start: Int,
@@ -108,254 +114,187 @@ class ExploreFragment : Fragment() {
                     filterDestinations()
                 }
 
-                override fun afterTextChanged(
-                    s: Editable?
-                ) = Unit
+                override fun afterTextChanged(s: Editable?) = Unit
             }
         )
 
-        // 5. Seluruh tombol hati terhubung ke Room Database
-        favoriteManager = FavoriteManager(requireContext())
-        favoriteButtons = listOf(
-            binding.btnFavoriteKomodo to FavoriteEntity(
-                destinationKey = "pulau_komodo",
-                destinationName = "Pulau Komodo",
-                location = "Taman Nasional Komodo",
-                category = "Nature",
-                imageName = "recommend_komodo"
-            ),
-            binding.btnFavoritePinkBeach to FavoriteEntity(
-                destinationKey = "pink_beach",
-                destinationName = "Pink Beach",
-                location = "Manggarai Barat, Flores",
-                category = "Nature",
-                // Sesuaikan dengan nama drawable foto Pink Beach di fragment_exploration.xml
-                imageName = "pink_beach"
-            ),
-            binding.btnFavoriteWaterfall to FavoriteEntity(
-                destinationKey = "oenesu_waterfall",
-                destinationName = "Oenesu Waterfall",
-                location = "Kupang, NTT",
-                category = "Nature",
-                imageName = "recommend_waterfall"
-            ),
-            binding.btnFavoriteWaerebo to FavoriteEntity(
-                destinationKey = "desa_adat_wae_rebo",
-                destinationName = "Desa Adat Wae Rebo",
-                location = "Manggarai, Flores",
-                category = "Culture",
-                imageName = "recommend_waerebo"
-            ),
-            binding.btnFavoriteLabuanBajo to FavoriteEntity(
-                destinationKey = "labuan_bajo",
-                destinationName = "Labuan Bajo",
-                location = "Manggarai Barat, Flores",
-                category = "Nature",
-                imageName = "recommend_labuan_bajo"
-            ),
-            binding.btnFavoriteCave to FavoriteEntity(
-                destinationKey = "bolok_crystal_cave",
-                destinationName = "Bolok Crystal Cave",
-                location = "Kupang Barat, NTT",
-                category = "Nature",
-                imageName = "recommend_cave"
-            )
-        )
-        favoriteButtons.forEach { (button, destination) ->
-            setupFavoriteButton(button, destination)
+        // Ambil kata kunci yang dikirim dari pencarian Home sebelum daftar difilter.
+        val incomingQuery = arguments?.getString("initial_search_query").orEmpty()
+        if (incomingQuery.isNotBlank()) {
+            searchText = incomingQuery.trim()
+            binding.etSearchDestination.setText(searchText)
+            binding.etSearchDestination.setSelection(binding.etSearchDestination.text?.length ?: 0)
         }
 
-        // 6. Menampilkan semua destinasi saat pertama dibuka
+        // Data lokal ditampilkan lebih dahulu; Supabase kemudian memperbarui katalog.
+        allExploreItems = CatalogFallbackData.getExploreItems()
+        catalogSourceLabel = "Data lokal"
         filterDestinations()
-
-        // 7. Navigasi ke DetailPage masing-masing destinasi
-
-        // Komodo Island
-        binding.cardKomodoIsland.setOnClickListener {
-            DestinationNavigation.openDetail(
-                requireContext(),
-                "komodo_island"
-            )
-        }
-
-        // Pink Beach
-        binding.cardPinkBeach.setOnClickListener {
-            DestinationNavigation.openDetail(
-                requireContext(),
-                "pink_beach"
-            )
-        }
-
-        // Oenesu Waterfall
-        binding.cardOenesuWaterfall.setOnClickListener {
-            DestinationNavigation.openDetail(
-                requireContext(),
-                "oenesu_waterfall"
-            )
-        }
-
-        // Waerebo Village
-        binding.cardWaereboVillage.setOnClickListener {
-            DestinationNavigation.openDetail(
-                requireContext(),
-                "waerebo_village"
-            )
-        }
-
-        // Labuan Bajo
-        binding.cardLabuanBajo.setOnClickListener {
-            DestinationNavigation.openDetail(
-                requireContext(),
-                "labuan_bajo"
-            )
-        }
-
-        // Bolok Crystal Cave
-        binding.cardBolokCrystalCave.setOnClickListener {
-            DestinationNavigation.openDetail(
-                requireContext(),
-                "bolok_crystal_cave"
-            )
-        }
+        loadExploreCatalog()
     }
 
-    // 8. Mengatur warna Chip berdasarkan pilihan
-    private fun updateChipColors() {
-
-        categoryChips.forEach { chip ->
-
-            val isSelected = chip.text.toString() == selectedCategory
-
-            chip.chipBackgroundColor = ColorStateList.valueOf(
-                if (isSelected) {
-                    Color.rgb(13, 58, 132)
-                } else {
-                    Color.rgb(220, 220, 220)
-                }
-            )
-
-            chip.setTextColor(
-                if (isSelected) {
-                    Color.WHITE
-                } else {
-                    Color.rgb(85, 120, 168)
-                }
-            )
-        }
-    }
-
-    // 9. Filter destinasi berdasarkan kategori dan pencarian
-    private fun filterDestinations() {
-
-        val destinations = listOf(
-
-            binding.cardKomodoIsland to
-                    ("Komodo Island Manggarai Barat" to "Island"),
-
-            binding.cardPinkBeach to
-                    ("Pink Beach Manggarai Barat" to "Beach"),
-
-            binding.cardOenesuWaterfall to
-                    ("Oenesu Waterfall Kupang" to "Nature"),
-
-            binding.cardWaereboVillage to
-                    ("Waerebo Village Manggarai Barat" to "Village"),
-
-            binding.cardLabuanBajo to
-                    ("Labuan Bajo Lagoon Manggarai Barat" to "Nature"),
-
-            binding.cardBolokCrystalCave to
-                    ("Bolok Crystal Cave Kupang Barat" to "Nature")
-        )
-
-        destinations.forEach { (card, destinationInfo) ->
-
-            val name = destinationInfo.first
-            val category = destinationInfo.second
-
-            // Memeriksa kategori yang dipilih
-            val matchesCategory =
-                selectedCategory == "All" ||
-                        category.equals(selectedCategory, ignoreCase = true)
-
-            // Memeriksa teks pencarian
-            val matchesSearch =
-                name.contains(searchText, ignoreCase = true)
-
-            // Menampilkan atau menyembunyikan kartu
-            card.visibility =
-                if (matchesCategory && matchesSearch) {
-                    View.VISIBLE
-                } else {
-                    View.GONE
-                }
-        }
-    }
-
-    // 10. Menyimpan dan menghapus favorit lewat Room
-    private fun setupFavoriteButton(
-        button: ImageButton,
-        destination: FavoriteEntity
-    ) {
-        button.isEnabled = false
-        updateHeart(button, false)
-
-        button.setOnClickListener {
-            button.isEnabled = false
-            viewLifecycleOwner.lifecycleScope.launch {
-                try {
-                    val saved = favoriteManager.toggleFavorite(destination)
-                    updateHeart(button, saved)
-                    Toast.makeText(
-                        requireContext(),
-                        if (saved) "${destination.destinationName} disimpan ke Favorites"
-                        else "${destination.destinationName} dihapus dari Favorites",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    refreshExploreHearts()
-                } catch (e: Exception) {
-                    Toast.makeText(
-                        requireContext(),
-                        "Gagal memperbarui Favorites",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                } finally {
-                    button.isEnabled = true
-                }
-            }
-        }
-    }
-
-    private fun updateHeart(button: ImageButton, saved: Boolean) {
-        button.imageTintList = ColorStateList.valueOf(
-            if (saved) Color.RED else Color.LTGRAY
-        )
-        button.contentDescription =
-            if (saved) "Hapus dari favorit" else "Tambahkan ke favorit"
-    }
-
-    // Sinkronkan dengan favorit dari Home, Kategori, dan halaman Favorites
-    private fun refreshExploreHearts() {
-        if (_binding == null || !::favoriteManager.isInitialized) return
+    private fun loadExploreCatalog() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val keys = com.example.komoora.data.AppDatabase
-                    .getInstance(requireContext())
+                val places = PlaceRepository().getPlaces()
+                // Explore All menampilkan seluruh jenis data aktif pada mobile.places.
+                val catalogItems = places.map { place -> place.toExploreItem() }
+
+                Log.i("KomooraExplore", "Supabase mengembalikan ${places.size} data aktif.")
+                if (catalogItems.isNotEmpty()) {
+                    allExploreItems = catalogItems
+                    catalogSourceLabel = "Supabase"
+                    filterDestinations()
+                    refreshExploreHearts()
+                } else {
+                    Log.w("KomooraExplore", "Supabase mengembalikan katalog kosong; memakai data lokal.")
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Data lokal tetap tersedia apabila katalog Supabase tidak dapat diakses.
+                Log.e("KomooraExplore", "Gagal memuat katalog Supabase.", e)
+                if (isAdded) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Katalog online gagal dimuat. Menampilkan data lokal.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+    }
+
+    private fun PlaceApiModel.toExploreItem(): KategoriItemModel {
+        val imageId = resources.getIdentifier(
+            imageName,
+            "drawable",
+            requireContext().packageName
+        )
+        val isImageAvailable = imageId != 0
+
+        val fallbackIcon = when (kind.lowercase()) {
+            "hotel" -> R.drawable.ic_hotel
+            "culinary" -> R.drawable.ic_culinary
+            "culture" -> R.drawable.ic_culture
+            "souvenir" -> R.drawable.ic_souvenir
+            else -> R.drawable.ic_nature
+        }
+
+        return KategoriItemModel(
+            name = nama,
+            description = lokasiLabel ?: alamat ?: "Lokasi belum tersedia",
+            imageResId = if (isImageAvailable) imageId else fallbackIcon,
+            isIcon = !isImageAvailable,
+            slug = slug,
+            kind = kind,
+            imageName = imageName
+        )
+    }
+
+    private fun getExploreCategory(item: KategoriItemModel): String {
+        return when (item.kind.lowercase()) {
+            "attraction" -> "Wisata"
+            "hotel" -> "Hotel"
+            "culinary" -> "Kuliner"
+            "culture" -> "Budaya"
+            "souvenir" -> "Oleh-oleh"
+            else -> "Lainnya"
+        }
+    }
+
+    private fun updateChipColors() {
+        categoryChips.forEach { chip ->
+            val isSelected = chip.text.toString() == selectedCategory
+            chip.chipBackgroundColor = ColorStateList.valueOf(
+                if (isSelected) Color.rgb(13, 58, 132) else Color.rgb(220, 220, 220)
+            )
+            chip.setTextColor(
+                if (isSelected) Color.WHITE else Color.rgb(85, 120, 168)
+            )
+        }
+    }
+
+    private fun filterDestinations() {
+        val visibleItems = allExploreItems.filter { item ->
+            val categoryMatches = selectedCategory == "All" ||
+                    getExploreCategory(item).equals(selectedCategory, ignoreCase = true)
+            val searchMatches = searchText.isBlank() ||
+                    item.name.contains(searchText, ignoreCase = true) ||
+                    item.description.contains(searchText, ignoreCase = true) ||
+                    item.kind.contains(searchText, ignoreCase = true) ||
+                    getExploreCategory(item).contains(searchText, ignoreCase = true)
+            categoryMatches && searchMatches
+        }
+
+        exploreAdapter?.submitItems(visibleItems)
+        binding.tvExploreResultCount.text = when (visibleItems.size) {
+            0 -> "Tidak ada tempat ditemukan"
+            1 -> "1 tempat ditemukan"
+            else -> "${visibleItems.size} tempat ditemukan"
+        } + " • $catalogSourceLabel"
+        binding.tvExploreEmpty.visibility =
+            if (visibleItems.isEmpty()) View.VISIBLE else View.GONE
+        binding.rvExplorePlaces.visibility =
+            if (visibleItems.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun toggleFavorite(item: KategoriItemModel) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val category = when (item.kind) {
+                    "hotel" -> "Hotel"
+                    "culinary" -> "Culinary"
+                    "culture" -> "Culture"
+                    "souvenir" -> "Souvenir"
+                    else -> "Nature"
+                }
+
+                val favorite = FavoriteEntity(
+                    destinationKey = item.slug,
+                    destinationName = item.name,
+                    location = item.description,
+                    category = category,
+                    imageName = item.imageName
+                )
+
+                val saved = favoriteManager.toggleFavorite(favorite)
+                Toast.makeText(
+                    requireContext(),
+                    if (saved) "${item.name} disimpan ke Favorites"
+                    else "${item.name} dihapus dari Favorites",
+                    Toast.LENGTH_SHORT
+                ).show()
+                refreshExploreHearts()
+            } catch (e: Exception) {
+                Toast.makeText(
+                    requireContext(),
+                    "Gagal memperbarui Favorites",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    private fun refreshExploreHearts() {
+        if (_binding == null || !::favoriteManager.isInitialized) return
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val keys = AppDatabase.getInstance(requireContext())
                     .favoriteDao()
                     .getAll()
                     .map { it.destinationKey }
                     .toSet()
-                favoriteButtons.forEach { (button, destination) ->
-                    updateHeart(button, destination.destinationKey in keys)
-                    button.isEnabled = true
-                }
+                exploreAdapter?.setFavoriteKeys(keys)
             } catch (e: Exception) {
-                Toast.makeText(
-                    requireContext(),
-                    "Gagal memuat status favorit",
-                    Toast.LENGTH_SHORT
-                ).show()
-                favoriteButtons.forEach { (button, _) -> button.isEnabled = true }
+                if (isAdded) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Gagal memuat status favorit",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
     }
@@ -367,9 +306,10 @@ class ExploreFragment : Fragment() {
         }
     }
 
-    // 11. Membersihkan ViewBinding ketika Fragment dihancurkan
     override fun onDestroyView() {
-        favoriteButtons = emptyList()
+        binding.rvExplorePlaces.adapter = null
+        exploreAdapter = null
+        allExploreItems = emptyList()
         _binding = null
         super.onDestroyView()
     }

@@ -4,41 +4,64 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
+    android:layout_marginBottom="14dp"
     app:cardBackgroundColor="#FFFFFF"
-    app:cardCornerRadius="14dp"
-    app:cardElevation="1dp">
+    app:cardCornerRadius="18dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#E7EEF6"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="10dp">
+        android:padding="11dp">
 
         <ImageView
             android:id="@+id/imgHotel"
-            android:layout_width="100dp"
-            android:layout_height="108dp"
-            android:background="#E8F3FF"
-            android:contentDescription="Foto atau ikon hotel"
-            android:padding="6dp"
+            android:layout_width="112dp"
+            android:layout_height="132dp"
+            android:background="@drawable/bg_booking_image_rounded"
+            android:clipToOutline="true"
+            android:contentDescription="Foto hotel"
+            android:padding="0dp"
             android:scaleType="centerCrop"
-            android:src="@drawable/ic_booking" />
+            android:src="@drawable/ic_hotel" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="12dp"
-            android:orientation="vertical">
+            android:layout_marginStart="13dp"
+            android:orientation="vertical"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp">
+
+            <TextView
+                android:id="@+id/tvHotelType"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="#EAF3FC"
+                android:paddingStart="8dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="4dp"
+                android:text="PENGINAPAN"
+                android:textColor="#28669B"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08" />
 
             <TextView
                 android:id="@+id/tvHotelName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
                 android:fontFamily="@font/montserrat_bold"
-                android:textColor="#0D3A84"
-                android:textSize="15sp"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:textColor="#123B70"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -49,18 +72,34 @@
                 android:fontFamily="@font/inter"
                 android:maxLines="2"
                 android:ellipsize="end"
-                android:textColor="#526477"
-                android:textSize="12sp" />
+                android:textColor="#66788C"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tvHotelDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:textColor="#91A0B0"
+                android:textSize="10sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnChooseHotel"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginTop="6dp"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginTop="8dp"
+                android:minHeight="0dp"
                 android:minWidth="0dp"
-                android:text="Pilih Hotel"
+                android:text="Buat rencana"
                 android:textAllCaps="false"
-                app:backgroundTint="#0D3A84" />
+                android:textSize="11sp"
+                android:textStyle="bold"
+                app:backgroundTint="#123B70"
+                app:cornerRadius="10dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

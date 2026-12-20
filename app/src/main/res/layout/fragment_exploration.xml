@@ -109,32 +109,39 @@
                             android:text="All" />
 
                         <com.google.android.material.chip.Chip
-                            android:id="@+id/chipBeach"
+                            android:id="@+id/chipWisata"
                             style="@style/Widget.MaterialComponents.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Beach" />
+                            android:text="Wisata" />
 
                         <com.google.android.material.chip.Chip
-                            android:id="@+id/chipIsland"
+                            android:id="@+id/chipHotel"
                             style="@style/Widget.MaterialComponents.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Island" />
+                            android:text="Hotel" />
 
                         <com.google.android.material.chip.Chip
-                            android:id="@+id/chipNature"
+                            android:id="@+id/chipKuliner"
                             style="@style/Widget.MaterialComponents.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Nature" />
+                            android:text="Kuliner" />
 
                         <com.google.android.material.chip.Chip
-                            android:id="@+id/chipVillage"
+                            android:id="@+id/chipBudaya"
                             style="@style/Widget.MaterialComponents.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Village" />
+                            android:text="Budaya" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipSouvenir"
+                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Oleh-oleh" />
 
                     </com.google.android.material.chip.ChipGroup>
 
@@ -151,490 +158,35 @@
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
-                <!-- Semua kartu destinasi didefinisikan langsung di XML -->
-                <GridLayout
-                    android:id="@+id/gridDestinations"
+                <TextView
+                    android:id="@+id/tvExploreResultCount"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:columnCount="2"
-                    android:alignmentMode="alignMargins"
-                    android:useDefaultMargins="false">
+                    android:layout_marginBottom="12dp"
+                    android:text="Memuat katalog..."
+                    android:textColor="#7A8CA1"
+                    android:textSize="11sp" />
 
-                    <!-- Komodo Island -->
-                    <androidx.cardview.widget.CardView
-                        android:id="@+id/cardKomodoIsland"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_columnWeight="1"
-                        android:layout_margin="6dp"
-                        app:cardCornerRadius="18dp"
-                        app:cardElevation="6dp"
-                        app:cardUseCompatPadding="false">
+                <!-- Kartu Explore diisi dinamis dari katalog Supabase melalui RecyclerView. -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvExplorePlaces"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="true"
+                    android:overScrollMode="never"
+                    android:paddingBottom="8dp" />
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical">
-
-                            <FrameLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="150dp">
-
-                                <ImageView
-                                    android:id="@+id/imgKomodoIsland"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:src="@drawable/recommend_komodo"
-                                    android:scaleType="centerCrop"
-                                    android:contentDescription="Komodo Island" />
-
-                                <ImageButton
-                                    android:id="@+id/btnFavoriteKomodo"
-                                    android:layout_width="44dp"
-                                    android:layout_height="44dp"
-                                    android:layout_gravity="top|end"
-                                    android:layout_margin="8dp"
-                                    android:background="@android:color/transparent"
-                                    android:src="@drawable/ic_heart"
-                                    android:padding="8dp"
-                                    android:contentDescription="Favorite Komodo Island"
-                                    app:tint="#98A2B3" />
-                            </FrameLayout>
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="112dp"
-                                android:orientation="vertical"
-                                android:padding="10dp">
-
-                                <TextView
-                                    android:id="@+id/tvKomodoName"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Komodo Island"
-                                    android:textColor="#0D3A84"
-                                    android:textSize="17sp"
-                                    android:fontFamily="@font/montserrat_bold"
-                                    android:textStyle="bold"
-                                    android:maxLines="2" />
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Manggarai Barat"
-                                    android:fontFamily="@font/inter"
-                                    android:textColor="#7091BE"
-                                    android:textSize="13sp" />
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="6dp"
-                                    android:text="⭐ 4.8 (1.2k)"
-                                    android:fontFamily="@font/inter"
-                                    android:textColor="#0D3A84"
-                                    android:textSize="15sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </androidx.cardview.widget.CardView>
-
-                    <!-- Pink Beach -->
-                    <androidx.cardview.widget.CardView
-                        android:id="@+id/cardPinkBeach"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_columnWeight="1"
-                        android:layout_margin="6dp"
-                        app:cardCornerRadius="18dp"
-                        app:cardElevation="6dp"
-                        app:cardUseCompatPadding="false">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical">
-
-                            <FrameLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="150dp">
-
-                                <ImageView
-                                    android:id="@+id/imgPinkBeach"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:src="@drawable/pink_beach"
-                                    android:scaleType="centerCrop"
-                                    android:contentDescription="Pink Beach" />
-
-                                <ImageButton
-                                    android:id="@+id/btnFavoritePinkBeach"
-                                    android:layout_width="44dp"
-                                    android:layout_height="44dp"
-                                    android:layout_gravity="top|end"
-                                    android:layout_margin="8dp"
-                                    android:background="@android:color/transparent"
-                                    android:src="@drawable/ic_heart"
-                                    android:padding="8dp"
-                                    android:contentDescription="Favorite Pink Beach"
-                                    app:tint="#98A2B3" />
-                            </FrameLayout>
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="112dp"
-                                android:orientation="vertical"
-                                android:fontFamily="@font/inter"
-                                android:padding="10dp">
-
-                                <TextView
-                                    android:id="@+id/tvPinkBeachName"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Pink Beach"
-                                    android:textColor="#0D3A84"
-                                    android:fontFamily="@font/montserrat_bold"
-                                    android:textSize="17sp"
-                                    android:textStyle="bold"
-                                    android:maxLines="2" />
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Manggarai Barat"
-                                    android:fontFamily="@font/inter"
-                                    android:textColor="#7091BE"
-                                    android:textSize="13sp" />
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="6dp"
-                                    android:text="⭐ 4.8 (1.2k)"
-                                    android:textColor="#0D3A84"
-                                    android:textSize="15sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </androidx.cardview.widget.CardView>
-
-                    <!-- Oenesu Waterfall -->
-                    <androidx.cardview.widget.CardView
-                        android:id="@+id/cardOenesuWaterfall"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_columnWeight="1"
-                        android:layout_margin="6dp"
-                        app:cardCornerRadius="18dp"
-                        app:cardElevation="6dp"
-                        app:cardUseCompatPadding="false">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical">
-
-                            <FrameLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="150dp">
-
-                                <ImageView
-                                    android:id="@+id/imgOenesuWaterfall"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:src="@drawable/recommend_waterfall"
-                                    android:scaleType="centerCrop"
-                                    android:contentDescription="Oenesu Waterfall" />
-
-                                <ImageButton
-                                    android:id="@+id/btnFavoriteWaterfall"
-                                    android:layout_width="44dp"
-                                    android:layout_height="44dp"
-                                    android:layout_gravity="top|end"
-                                    android:layout_margin="8dp"
-                                    android:background="@android:color/transparent"
-                                    android:src="@drawable/ic_heart"
-                                    android:padding="8dp"
-                                    android:contentDescription="Favorite Oenesu Waterfall"
-                                    app:tint="#98A2B3" />
-                            </FrameLayout>
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="112dp"
-                                android:orientation="vertical"
-                                android:padding="10dp">
-
-                                <TextView
-                                    android:id="@+id/tvWaterfallName"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Oenesu Waterfall"
-                                    android:textColor="#0D3A84"
-                                    android:textSize="17sp"
-                                    android:textStyle="bold"
-                                    android:fontFamily="@font/montserrat_bold"
-                                    android:maxLines="2" />
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Kupang"
-                                    android:textColor="#7091BE"
-                                    android:fontFamily="@font/inter"
-                                    android:textSize="13sp" />
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="6dp"
-                                    android:text="⭐ 4.8 (1.2k)"
-                                    android:textColor="#0D3A84"
-                                    android:textSize="15sp"
-                                    android:fontFamily="@font/inter"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </androidx.cardview.widget.CardView>
-
-                    <!-- Waerebo Village -->
-                    <androidx.cardview.widget.CardView
-                        android:id="@+id/cardWaereboVillage"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_columnWeight="1"
-                        android:layout_margin="6dp"
-                        app:cardCornerRadius="18dp"
-                        app:cardElevation="6dp"
-                        app:cardUseCompatPadding="false">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical">
-
-                            <FrameLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="150dp">
-
-                                <ImageView
-                                    android:id="@+id/imgWaereboVillage"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:src="@drawable/recommend_waerebo"
-                                    android:scaleType="centerCrop"
-                                    android:contentDescription="Waerebo Village" />
-
-                                <ImageButton
-                                    android:id="@+id/btnFavoriteWaerebo"
-                                    android:layout_width="44dp"
-                                    android:layout_height="44dp"
-                                    android:layout_gravity="top|end"
-                                    android:layout_margin="8dp"
-                                    android:background="@android:color/transparent"
-                                    android:src="@drawable/ic_heart"
-                                    android:padding="8dp"
-                                    android:contentDescription="Favorite Waerebo Village"
-                                    app:tint="#98A2B3" />
-                            </FrameLayout>
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="112dp"
-                                android:orientation="vertical"
-                                android:padding="10dp">
-
-                                <TextView
-                                    android:id="@+id/tvWaereboName"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Waerebo Village"
-                                    android:textColor="#0D3A84"
-                                    android:fontFamily="@font/montserrat_bold"
-                                    android:textSize="17sp"
-                                    android:textStyle="bold"
-                                    android:maxLines="2" />
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Manggarai"
-                                    android:textColor="#7091BE"
-                                    android:fontFamily="@font/inter"
-                                    android:textSize="13sp" />
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="6dp"
-                                    android:text="⭐ 4.8 (1.2k)"
-                                    android:fontFamily="@font/inter"
-                                    android:textColor="#0D3A84"
-                                    android:textSize="15sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </androidx.cardview.widget.CardView>
-
-                    <!-- labuan bajoo -->
-                    <androidx.cardview.widget.CardView
-                        android:id="@+id/cardLabuanBajo"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_columnWeight="1"
-                        android:layout_margin="6dp"
-                        app:cardCornerRadius="18dp"
-                        app:cardElevation="6dp"
-                        app:cardUseCompatPadding="false">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical">
-
-                            <FrameLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="150dp">
-
-                                <ImageView
-                                    android:id="@+id/imgLabuanBajo"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:src="@drawable/recommend_labuan_bajo"
-                                    android:scaleType="centerCrop"
-                                    android:contentDescription="Labuan Lagoon" />
-
-                                <ImageButton
-                                    android:id="@+id/btnFavoriteLabuanBajo"
-                                    android:layout_width="44dp"
-                                    android:layout_height="44dp"
-                                    android:layout_gravity="top|end"
-                                    android:layout_margin="8dp"
-                                    android:background="@android:color/transparent"
-                                    android:src="@drawable/ic_heart"
-                                    android:padding="8dp"
-                                    android:contentDescription="Favorite Labuan Bajo"
-                                    app:tint="#98A2B3" />
-                            </FrameLayout>
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="112dp"
-                                android:orientation="vertical"
-                                android:padding="10dp">
-
-                                <TextView
-                                    android:id="@+id/tvLabuanBajoName"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Labuan Bajo Lagoon"
-                                    android:textColor="#0D3A84"
-                                    android:textSize="17sp"
-                                    android:fontFamily="@font/montserrat_bold"
-                                    android:textStyle="bold"
-                                    android:maxLines="2" />
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Manggarai Barat"
-                                    android:fontFamily="@font/inter"
-                                    android:textColor="#7091BE"
-                                    android:textSize="13sp" />
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="6dp"
-                                    android:fontFamily="@font/inter"
-                                    android:text="⭐ 4.8 (1.2k)"
-                                    android:textColor="#0D3A84"
-                                    android:textSize="15sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </androidx.cardview.widget.CardView>
-
-                    <!-- Bolok Crystal Cave -->
-                    <androidx.cardview.widget.CardView
-                        android:id="@+id/cardBolokCrystalCave"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_columnWeight="1"
-                        android:layout_margin="6dp"
-                        app:cardCornerRadius="18dp"
-                        app:cardElevation="6dp"
-                        app:cardUseCompatPadding="false">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical">
-
-                            <FrameLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="150dp">
-
-                                <ImageView
-                                    android:id="@+id/imgBolokCrystalCave"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:src="@drawable/recommend_cave"
-                                    android:scaleType="centerCrop"
-                                    android:contentDescription="Bolok Crystal Cave" />
-
-                                <ImageButton
-                                    android:id="@+id/btnFavoriteCave"
-                                    android:layout_width="44dp"
-                                    android:layout_height="44dp"
-                                    android:layout_gravity="top|end"
-                                    android:layout_margin="8dp"
-                                    android:background="@android:color/transparent"
-                                    android:src="@drawable/ic_heart"
-                                    android:padding="8dp"
-                                    android:contentDescription="Favorite Bolok Crystal Cave"
-                                    app:tint="#98A2B3" />
-                            </FrameLayout>
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="112dp"
-                                android:orientation="vertical"
-                                android:padding="10dp">
-
-                                <TextView
-                                    android:id="@+id/tvCaveName"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Bolok Crystal Cave"
-                                    android:textColor="#0D3A84"
-                                    android:textSize="17sp"
-                                    android:fontFamily="@font/montserrat_bold"
-                                    android:textStyle="bold"
-                                    android:maxLines="2" />
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Kupang Barat"
-                                    android:textColor="#7091BE"
-                                    android:fontFamily="@font/inter"
-                                    android:textSize="13sp" />
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="6dp"
-                                    android:text="⭐ 4.8 (1.2k)"
-                                    android:textColor="#0D3A84"
-                                    android:fontFamily="@font/inter"
-                                    android:textSize="15sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </androidx.cardview.widget.CardView>
-
-                </GridLayout>
+                <TextView
+                    android:id="@+id/tvExploreEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="24dp"
+                    android:text="Destinasi tidak ditemukan."
+                    android:textColor="#7091BE"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

@@ -29,5 +29,26 @@ class TutorialActivity : AppCompatActivity() {
         binding.tutorialViewPager.adapter = adapter
 
         binding.dotIndicator.attachTo(binding.tutorialViewPager)
+
+        binding.btnTutorialSkip.setOnClickListener { finish() }
+        binding.btnTutorialNext.setOnClickListener {
+            val next = binding.tutorialViewPager.currentItem + 1
+            if (next < fragmentsList.size) {
+                binding.tutorialViewPager.currentItem = next
+            } else {
+                finish()
+            }
+        }
+        binding.tutorialViewPager.registerOnPageChangeCallback(
+            object : androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
+                override fun onPageSelected(position: Int) {
+                    binding.btnTutorialNext.text =
+                        if (position == fragmentsList.lastIndex) "Mulai Jelajah" else "Lanjutkan"
+                    binding.btnTutorialSkip.visibility =
+                        if (position == fragmentsList.lastIndex) android.view.View.INVISIBLE
+                        else android.view.View.VISIBLE
+                }
+            }
+        )
     }
 }

@@ -104,8 +104,9 @@
                 android:hint="Where To?"
                 android:importantForAutofill="no"
                 android:inputType="text"
-                android:paddingStart="16dp"
+                android:imeOptions="actionSearch"
                 android:singleLine="true"
+                android:paddingStart="16dp"
                 android:textColor="#333333"
                 android:textColorHint="#7B8794"
                 android:textSize="18sp" />
@@ -351,6 +352,7 @@
                         android:layout_height="match_parent">
 
                         <ImageView
+                            android:id="@+id/imgPopularDestination"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:contentDescription="Destinasi Labuan Bajo"
@@ -383,6 +385,7 @@
                             android:padding="16dp">
 
                             <TextView
+                                android:id="@+id/tvPopularDestinationName"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Labuan Bajo"
@@ -392,22 +395,13 @@
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/tvPopularDestinationLocation"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Manggarai Barat"
                                 android:textColor="#FFFFFF"
                                 android:fontFamily="@font/inter"
                                 android:textSize="16sp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="end"
-                                android:text="★  4.8 (1.2k)"
-                                android:fontFamily="@font/inter"
-                                android:textColor="#FFFFFF"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
 
                         </LinearLayout>
 
@@ -440,6 +434,7 @@
 
                         <!-- Komodo Island -->
                         <androidx.cardview.widget.CardView
+                            android:id="@+id/cardRecommendationKomodo"
                             android:layout_width="260dp"
                             android:layout_height="180dp"
                             android:layout_marginEnd="14dp"
@@ -448,7 +443,9 @@
 
                             <FrameLayout
                                 android:layout_width="match_parent"
-                                android:layout_height="match_parent">
+                                android:layout_height="match_parent"
+                                android:background="@drawable/bg_home_image_rounded"
+                                android:clipToOutline="true">
 
                                 <ImageView
                                     android:layout_width="match_parent"
@@ -481,7 +478,7 @@
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="Manggarai Barat  ★ 4.8"
+                                        android:text="Manggarai Barat"
                                         android:textColor="#FFFFFF"
                                         android:fontFamily="@font/inter"
                                         android:textSize="12sp" />
@@ -494,6 +491,7 @@
 
                         <!-- Bolok Crystal Cave -->
                         <androidx.cardview.widget.CardView
+                            android:id="@+id/cardRecommendationCave"
                             android:layout_width="260dp"
                             android:layout_height="180dp"
                             android:layout_marginEnd="14dp"
@@ -502,7 +500,9 @@
 
                             <FrameLayout
                                 android:layout_width="match_parent"
-                                android:layout_height="match_parent">
+                                android:layout_height="match_parent"
+                                android:background="@drawable/bg_home_image_rounded"
+                                android:clipToOutline="true">
 
                                 <ImageView
                                     android:layout_width="match_parent"
@@ -535,7 +535,7 @@
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="Kupang Barat  ★ 4.8"
+                                        android:text="Kupang Barat"
                                         android:textColor="#FFFFFF"
                                         android:fontFamily="@font/inter"
                                         android:textSize="12sp" />
@@ -548,6 +548,7 @@
 
                         <!-- oenesu waterfall-->
                         <androidx.cardview.widget.CardView
+                            android:id="@+id/cardRecommendationWaterfall"
                             android:layout_width="260dp"
                             android:layout_height="180dp"
                             app:cardCornerRadius="18dp"
@@ -555,7 +556,9 @@
 
                             <FrameLayout
                                 android:layout_width="match_parent"
-                                android:layout_height="match_parent">
+                                android:layout_height="match_parent"
+                                android:background="@drawable/bg_home_image_rounded"
+                                android:clipToOutline="true">
 
                                 <ImageView
                                     android:layout_width="match_parent"
@@ -588,7 +591,7 @@
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="Manggarai Barat  ★ 4.8"
+                                        android:text="Kupang Barat"
                                         android:textColor="#FFFFFF"
                                         android:fontFamily="@font/inter"
                                         android:textSize="12sp" />

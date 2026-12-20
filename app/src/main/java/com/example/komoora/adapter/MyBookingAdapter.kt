@@ -1,17 +1,26 @@
 package com.example.komoora.adapter
 
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.example.komoora.data.entity.LocalBookingEntity
 import com.example.komoora.databinding.ItemMyBookingBinding
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 class MyBookingAdapter(
     private val onCancel: (LocalBookingEntity) -> Unit
 ) : RecyclerView.Adapter<MyBookingAdapter.BookingViewHolder>() {
 
     private val items = mutableListOf<LocalBookingEntity>()
+    private val dateFormatter = DateTimeFormatter.ofPattern(
+        "dd MMM yyyy",
+        Locale("id", "ID")
+    )
 
     class BookingViewHolder(val binding: ItemMyBookingBinding) :
         RecyclerView.ViewHolder(binding.root)
@@ -27,10 +36,33 @@ class MyBookingAdapter(
         val booking = items[position]
         with(holder.binding) {
             tvMyBookingHotel.text = booking.hotelName
-            tvMyBookingDates.text = "${booking.checkIn} s.d. ${booking.checkOut} (${booking.nights} malam)"
-            tvMyBookingGuest.text = "${booking.guestName} · ${booking.guestCount} tamu"
-            tvMyBookingStatus.text = "Status: ${booking.status} (simulasi)"
-            btnCancelBooking.isVisible = booking.status == "Rencana"
+            tvMyBookingAddress.text = booking.hotelAddress.ifBlank {
+                "Lokasi belum tersedia"
+            }
+
+            val formattedCheckIn = formatDate(booking.checkIn)
+            val formattedCheckOut = formatDate(booking.checkOut)
+            tvMyBookingDates.text =
+                "$formattedCheckIn – $formattedCheckOut · ${booking.nights} malam"
+
+            tvMyBookingGuest.text =
+                "${booking.guestName} · ${booking.guestCount} tamu"
+            tvMyBookingPhone.text = "Kontak: ${booking.guestPhone}"
+
+            val cancelled = booking.status.equals("Dibatalkan", ignoreCase = true)
+            tvMyBookingStatus.text = if (cancelled) "DIBATALKAN" else "RENCANA"
+            tvMyBookingStatus.setTextColor(
+                ColorStateList.valueOf(
+                    if (cancelled) Color.rgb(105, 115, 128)
+                    else Color.rgb(27, 111, 168)
+                )
+            )
+            tvMyBookingStatus.backgroundTintList = ColorStateList.valueOf(
+                if (cancelled) Color.rgb(241, 243, 245)
+                else Color.rgb(234, 243, 252)
+            )
+
+            btnCancelBooking.isVisible = !cancelled
             btnCancelBooking.setOnClickListener { onCancel(booking) }
         }
     }
@@ -42,4 +74,8 @@ class MyBookingAdapter(
         items.addAll(bookings)
         notifyDataSetChanged()
     }
+
+    private fun formatDate(value: String): String =
+        runCatching { LocalDate.parse(value).format(dateFormatter) }
+            .getOrDefault(value)
 }

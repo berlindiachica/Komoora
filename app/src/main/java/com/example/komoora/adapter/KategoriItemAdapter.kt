@@ -5,19 +5,23 @@ import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.graphics.drawable.ColorDrawable
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.komoora.data.KategoriItemModel
 import com.example.komoora.databinding.ItemKategoriBinding
 
 class KategoriItemAdapter(
-    private val itemList: List<KategoriItemModel>,
+    itemList: List<KategoriItemModel>,
     private val onItemClick: (KategoriItemModel) -> Unit,
     private val onFavoriteClick: ((KategoriItemModel) -> Unit)? = null
 ) : RecyclerView.Adapter<KategoriItemAdapter.KategoriViewHolder>() {
 
-    // Menyimpan nama destinasi yang sudah difavoritkan
-    private var favoriteNames: Set<String> = emptySet()
+    private val itemList = itemList.toMutableList()
+
+    // Menyimpan slug yang sudah difavoritkan agar konsisten antarhalaman.
+    private var favoriteKeys: Set<String> = emptySet()
 
     inner class KategoriViewHolder(
         val binding: ItemKategoriBinding
@@ -52,39 +56,25 @@ class KategoriItemAdapter(
             // MENGATUR TAMPILAN GAMBAR ATAU IKON
             if (item.isIcon) {
 
-                imgCategory.setBackgroundColor(
-                    Color.parseColor("#0D3A84")
-                )
-
-                imgCategory.scaleType =
-                    ImageView.ScaleType.CENTER_INSIDE
-
-                imgCategory.imageTintList =
-                    ColorStateList.valueOf(Color.WHITE)
+                imgCategory.background = ColorDrawable(Color.parseColor("#0D3A84"))
+                imgCategory.clipToOutline = false
+                imgCategory.scaleType = ImageView.ScaleType.CENTER_INSIDE
+                imgCategory.imageTintList = ColorStateList.valueOf(Color.WHITE)
 
                 val padding = (
-                        42 * holder.itemView.resources
-                            .displayMetrics.density
-                        ).toInt()
-
-                imgCategory.setPadding(
-                    padding,
-                    padding,
-                    padding,
-                    padding
-                )
+                    42 * holder.itemView.resources.displayMetrics.density
+                ).toInt()
+                imgCategory.setPadding(padding, padding, padding, padding)
 
             } else {
 
-                imgCategory.setBackgroundColor(
-                    Color.TRANSPARENT
+                imgCategory.background = ContextCompat.getDrawable(
+                    holder.itemView.context,
+                    com.example.komoora.R.drawable.bg_category_image_rounded
                 )
-
-                imgCategory.scaleType =
-                    ImageView.ScaleType.CENTER_CROP
-
+                imgCategory.clipToOutline = true
+                imgCategory.scaleType = ImageView.ScaleType.CENTER_CROP
                 imgCategory.imageTintList = null
-
                 imgCategory.setPadding(0, 0, 0, 0)
             }
 
@@ -93,7 +83,13 @@ class KategoriItemAdapter(
             imgCategory.setImageResource(item.imageResId)
 
             // MEMERIKSA STATUS FAVORITE
-            val isFavorite = favoriteNames.contains(item.name)
+            val favoriteKey = item.slug.ifBlank {
+                item.name.trim()
+                    .lowercase(java.util.Locale.ROOT)
+                    .replace(Regex("[^a-z0-9]+"), "_")
+                    .trim('_')
+            }
+            val isFavorite = favoriteKeys.contains(favoriteKey)
 
             // MENGUBAH WARNA IKON HATI
             val heartColor = if (isFavorite) {
@@ -125,8 +121,14 @@ class KategoriItemAdapter(
     }
 
     // MEMPERBARUI DATA FAVORITE PADA ADAPTER
-    fun setFavoriteNames(names: Set<String>) {
-        favoriteNames = names
+    fun setFavoriteKeys(keys: Set<String>) {
+        favoriteKeys = keys
+        notifyDataSetChanged()
+    }
+
+    fun submitItems(items: List<KategoriItemModel>) {
+        itemList.clear()
+        itemList.addAll(items)
         notifyDataSetChanged()
     }
 

@@ -28,9 +28,9 @@ class Tutorial1Fragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.imgTutorial.setImageResource(R.drawable.recommend_labuan_bajo)
-        binding.tvTutorialTitle.text = "Welcome to Komoora"
+        binding.tvTutorialTitle.text = "Selamat Datang di Komoora"
         binding.tvTutorialDescription.text =
-            "Discover beautiful destinations and explore the amazing tourism of East Nusa Tenggara."
+            "Komoora membantu kamu mengenal potensi pariwisata Nusa Tenggara Timur. Temukan keindahan alam, kekayaan budaya, kuliner daerah, penginapan, dan hasil kerajinan lokal dalam satu aplikasi."
     }
 
     override fun onDestroyView() {

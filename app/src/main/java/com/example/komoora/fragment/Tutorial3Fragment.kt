@@ -28,9 +28,9 @@ class Tutorial3Fragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.imgTutorial.setImageResource(R.drawable.recommend_waterfall)
-        binding.tvTutorialTitle.text = "Plan Your Journey"
+        binding.tvTutorialTitle.text = "Simpan dan Rencanakan Perjalanan"
         binding.tvTutorialDescription.text =
-            "Save your favorite destinations and use the booking feature to plan your next adventure."
+            "Tekan ikon hati untuk menyimpan tempat ke Favorites. Jelajahi rekomendasi penginapan melalui kategori Hotel dan gunakan tombol pemesanan untuk melihat informasi harga dari penyedia. Pastikan detail perjalanan dikonfirmasi langsung kepada penyedia layanan."
     }
 
     override fun onDestroyView() {

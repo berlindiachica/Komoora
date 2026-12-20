@@ -10,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.komoora.adapter.FavoriteAdapter
 import com.example.komoora.data.AppDatabase
+import com.example.komoora.data.DestinationNavigation
 import com.example.komoora.data.entity.FavoriteEntity
 import com.example.komoora.databinding.FragmentFavoritesBinding
 import kotlinx.coroutines.launch
@@ -56,9 +57,16 @@ class FavoritesFragment : Fragment() {
         db = AppDatabase.getInstance(requireContext())
 
         // Membuat adapter Favorites
-        adapter = FavoriteAdapter(favorites) { favorite ->
-            deleteFavorite(favorite)
-        }
+        adapter = FavoriteAdapter(
+            favorites = favorites,
+            onDelete = { favorite -> deleteFavorite(favorite) },
+            onItemClick = { favorite ->
+                DestinationNavigation.openDetail(
+                    requireContext(),
+                    favorite.destinationKey
+                )
+            }
+        )
 
         // Menampilkan data secara vertikal
         binding.rvFavorites.apply {

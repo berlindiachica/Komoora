@@ -13,6 +13,8 @@ import com.example.komoora.adapter.KategoriItemAdapter
 import com.example.komoora.data.AppDatabase
 import com.example.komoora.data.FavoriteManager
 import com.example.komoora.data.KategoriItemModel
+import com.example.komoora.data.PlaceRepository
+import com.example.komoora.data.DestinationNavigation
 import com.example.komoora.data.entity.FavoriteEntity
 import com.example.komoora.databinding.FragmentKategoriListBinding
 import kotlinx.coroutines.launch
@@ -54,15 +56,19 @@ class KategoriListFragment : Fragment() {
         val itemList = getCategoryItems(tabIndex)
         favoriteManager = FavoriteManager(requireContext())
 
-        // Klik kartu tetap seperti sebelumnya; klik hati khusus mengubah favorit.
+        // Data lokal tetap menjadi fallback ketika koneksi Supabase tidak tersedia.
         val adapter = KategoriItemAdapter(
             itemList = itemList,
             onItemClick = { selectedItem ->
-                Toast.makeText(
-                    requireContext(),
-                    "Anda memilih ${selectedItem.name}",
-                    Toast.LENGTH_SHORT
-                ).show()
+                if (selectedItem.slug.isNotBlank()) {
+                    DestinationNavigation.openDetail(requireContext(), selectedItem.slug)
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        "Detail data ini belum tersedia di katalog Supabase.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             },
             onFavoriteClick = { selectedItem ->
                 toggleFavorite(selectedItem, tabIndex)
@@ -73,6 +79,78 @@ class KategoriListFragment : Fragment() {
         binding.rvCategoryItems.apply {
             layoutManager = GridLayoutManager(requireContext(), 2)
             this.adapter = adapter
+        }
+
+        loadPlacesFromSupabase(tabIndex)
+    }
+
+    private fun loadPlacesFromSupabase(tabIndex: Int) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val places = PlaceRepository().getPlaces()
+                val kind = when (tabIndex) {
+                    0 -> "attraction"
+                    1 -> "hotel"
+                    2 -> "culinary"
+                    3 -> "culture"
+                    4 -> "souvenir"
+                    else -> "attraction"
+                }
+
+                val categoryItems = places
+                    .filter { it.kind.equals(kind, ignoreCase = true) }
+                    .map { place ->
+                        val foundImageId = resources.getIdentifier(
+                            place.imageName,
+                            "drawable",
+                            requireContext().packageName
+                        )
+                        val hasImage = foundImageId != 0
+                        val imageId = if (hasImage) {
+                            foundImageId
+                        } else {
+                            when (place.kind) {
+                                "hotel" -> R.drawable.ic_hotel
+                                "culinary" -> R.drawable.ic_culinary
+                                "culture" -> R.drawable.ic_culture
+                                "souvenir" -> R.drawable.ic_souvenir
+                                else -> R.drawable.ic_nature
+                            }
+                        }
+
+                        KategoriItemModel(
+                            name = place.nama,
+                            description = place.lokasiLabel
+                                ?: place.alamat
+                                ?: place.deskripsi
+                                ?: "Informasi lokasi belum tersedia",
+                            imageResId = imageId,
+                            isIcon = !hasImage,
+                            slug = place.slug,
+                            kind = place.kind,
+                            imageName = place.imageName
+                        )
+                    }
+
+                if (categoryItems.isNotEmpty()) {
+                    kategoriAdapter?.submitItems(categoryItems)
+                    refreshFavoriteCategory()
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        "Belum ada data untuk kategori ini di Supabase.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            } catch (e: Exception) {
+                if (isAdded) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Katalog online gagal dimuat. Menampilkan data lokal.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
         }
     }
 
@@ -87,22 +165,30 @@ class KategoriListFragment : Fragment() {
     private fun toggleFavorite(item: KategoriItemModel, tabIndex: Int) {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val category = when (tabIndex) {
-                    0 -> "Nature"
-                    1 -> "Hotel"
-                    2 -> "Culinary"
-                    3 -> "Culture"
-                    4 -> "Souvenir"
-                    else -> "Nature"
+                val category = when (item.kind) {
+                    "attraction" -> "Nature"
+                    "hotel" -> "Hotel"
+                    "culinary" -> "Culinary"
+                    "culture" -> "Culture"
+                    "souvenir" -> "Souvenir"
+                    else -> when (tabIndex) {
+                        1 -> "Hotel"
+                        2 -> "Culinary"
+                        3 -> "Culture"
+                        4 -> "Souvenir"
+                        else -> "Nature"
+                    }
                 }
 
-                // Kunci stabil: Labuan Bajo di Home dan kategori sama-sama labuan_bajo.
-                val key = item.name.trim()
-                    .lowercase(Locale.ROOT)
-                    .replace(Regex("[^a-z0-9]+"), "_")
-                    .trim('_')
+                // Gunakan slug Supabase sebagai kunci favorit yang stabil.
+                val key = item.slug.ifBlank {
+                    item.name.trim()
+                        .lowercase(Locale.ROOT)
+                        .replace(Regex("[^a-z0-9]+"), "_")
+                        .trim('_')
+                }
 
-                val imageName = resources.getResourceEntryName(item.imageResId)
+                val imageName = item.imageName.ifBlank { resources.getResourceEntryName(item.imageResId) }
                 val favorite = FavoriteEntity(
                     destinationKey = key,
                     destinationName = item.name,
@@ -132,13 +218,13 @@ class KategoriListFragment : Fragment() {
     private fun refreshFavoriteCategory() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val favoriteNames = AppDatabase.getInstance(requireContext())
+                val favoriteKeys = AppDatabase.getInstance(requireContext())
                     .favoriteDao()
                     .getAll()
-                    .map { it.destinationName }
+                    .map { it.destinationKey }
                     .toSet()
 
-                kategoriAdapter?.setFavoriteNames(favoriteNames)
+                kategoriAdapter?.setFavoriteKeys(favoriteKeys)
             } catch (e: Exception) {
                 Toast.makeText(
                     requireContext(),
@@ -149,155 +235,9 @@ class KategoriListFragment : Fragment() {
         }
     }
 
-    // Data setiap kategori Komoora
-    private fun getCategoryItems(
-        tabIndex: Int
-    ): List<KategoriItemModel> {
-
-        return when (tabIndex) {
-
-            // NATURE
-            0 -> listOf(
-
-                KategoriItemModel(
-                    "Labuan Bajo",
-                    "Manggarai Barat, Flores",
-                    R.drawable.recommend_labuan_bajo
-                ),
-
-                KategoriItemModel(
-                    "Pulau Komodo",
-                    "Taman Nasional Komodo",
-                    R.drawable.recommend_komodo
-                ),
-
-                KategoriItemModel(
-                    "Oenesu Waterfall",
-                    "Kupang, NTT",
-                    R.drawable.recommend_waterfall
-                ),
-
-                KategoriItemModel(
-                    "Bolok Crystal Cave",
-                    "Kupang Barat, NTT",
-                    R.drawable.recommend_cave
-                )
-            )
-
-            // HOTEL
-            1 -> listOf(
-
-                KategoriItemModel(
-                    "Lucia Cottages",
-                    "Akomodasi kawasan Labuan Bajo",
-                    R.drawable.hotellucia
-                ),
-
-                KategoriItemModel(
-                    "Bintang Flores Hotel",
-                    "Pilihan penginapan di Flores",
-                    R.drawable.hotelbintang
-                ),
-
-                KategoriItemModel(
-                    "Sylvia Hotel Premier Kupang",
-                    "Akomodasi Kota Kupang",
-                    R.drawable.hotelsylvia
-                ),
-
-                KategoriItemModel(
-                    "Casa Kandara",
-                    "Penginapan kawasan Sumba",
-                    R.drawable.hotelcasa
-                )
-            )
-
-            // CULINARY
-            2 -> listOf(
-
-                KategoriItemModel(
-                    "Se'i Sapi",
-                    "Kuliner daging asap khas NTT",
-                    R.drawable.culinersei
-                ),
-
-                KategoriItemModel(
-                    "Jagung Bose",
-                    "Olahan jagung khas NTT",
-                    R.drawable.culinerbose
-                ),
-
-                KategoriItemModel(
-                    "Catemak Jagung",
-                    "Hidangan jagung dan kacang",
-                    R.drawable.culinercatemak
-                ),
-
-                KategoriItemModel(
-                    "Kolo",
-                    "Olahan nasi dalam bambu",
-                    R.drawable.culinerkolo
-                )
-            )
-
-            // CULTURE
-            3 -> listOf(
-
-                KategoriItemModel(
-                    "Desa Adat Wae Rebo",
-                    "Manggarai, Flores",
-                    R.drawable.recommend_waerebo
-                ),
-
-                KategoriItemModel(
-                    "Tari Caci",
-                    "Tradisi budaya Manggarai",
-                    R.drawable.budayataricaci
-                ),
-
-                KategoriItemModel(
-                    "Tenun Ikat Flores",
-                    "Kerajinan tradisional Flores",
-                    R.drawable.budayatenunikat
-                ),
-
-                KategoriItemModel(
-                    "Rumah Adat Sumba",
-                    "Arsitektur tradisional Sumba",
-                    R.drawable.budayarumahadatsumba
-                )
-            )
-
-            // SOUVENIR
-            4 -> listOf(
-
-                KategoriItemModel(
-                    "Kain Tenun Ikat",
-                    "Oleh-oleh khas NTT",
-                    R.drawable.budayatenunikat
-                ),
-
-                KategoriItemModel(
-                    "Kopi Flores",
-                    "Produk kopi dari Flores",
-                    R.drawable.kopiflores
-                ),
-
-                KategoriItemModel(
-                    "Miniatur Sasando",
-                    "Kerajinan khas NTT",
-                    R.drawable.miniatursasando
-                ),
-
-                KategoriItemModel(
-                    "Kerajinan Anyaman",
-                    "Produk kerajinan tradisional",
-                    R.drawable.anyaman
-                )
-            )
-
-            else -> emptyList()
-        }
+    // Data lokal hanya digunakan sebagai fallback ketika Supabase gagal dimuat.
+    private fun getCategoryItems(tabIndex: Int): List<KategoriItemModel> {
+        return com.example.komoora.data.CatalogFallbackData.getCategoryItems(tabIndex)
     }
 
     override fun onDestroyView() {

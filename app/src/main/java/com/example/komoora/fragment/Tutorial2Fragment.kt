@@ -28,9 +28,9 @@ class Tutorial2Fragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.imgTutorial.setImageResource(R.drawable.recommend_komodo)
-        binding.tvTutorialTitle.text = "Explore Destinations"
+        binding.tvTutorialTitle.text = "Temukan Informasi Destinasi"
         binding.tvTutorialDescription.text =
-            "Find interesting destinations, explore categories, and view detailed information about tourist attractions."
+            "Gunakan kategori atau kolom pencarian di Home untuk menemukan tempat yang ingin kamu kenali. Buka kartu destinasi untuk membaca deskripsi, melihat lokasi, menemukan rekomendasi Nearby, dan membuka petunjuk lokasi melalui Maps."
     }
 
     override fun onDestroyView() {

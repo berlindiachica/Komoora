@@ -16,5 +16,6 @@ data class TempatTerdekatModel(
     val jarakKm: Double? = null,
 
     @SerializedName("image_name")
-    val imageName: String? = null
+    val imageName: String? = null,
+    val slug: String? = null
 )

@@ -10,7 +10,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class FavoriteAdapter(
     private val favorites: List<FavoriteEntity>,
-    private val onDelete: (FavoriteEntity) -> Unit
+    private val onDelete: (FavoriteEntity) -> Unit,
+    private val onItemClick: (FavoriteEntity) -> Unit
 ) : RecyclerView.Adapter<FavoriteAdapter.FavoriteViewHolder>() {
 
     class FavoriteViewHolder(
@@ -21,13 +22,11 @@ class FavoriteAdapter(
         parent: ViewGroup,
         viewType: Int
     ): FavoriteViewHolder {
-
         val binding = ItemFavoriteBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
             false
         )
-
         return FavoriteViewHolder(binding)
     }
 
@@ -38,36 +37,38 @@ class FavoriteAdapter(
         val favorite = favorites[position]
 
         with(holder.binding) {
-
             tvFavoriteName.text = favorite.destinationName
             tvFavoriteLocation.text = favorite.location
             tvFavoriteCategory.text = favorite.category
 
             val context = holder.itemView.context
-
             val imageResId = context.resources.getIdentifier(
                 favorite.imageName,
                 "drawable",
                 context.packageName
             )
 
-            if (imageResId != 0) {
-                imgFavorite.setImageResource(imageResId)
-            } else {
-                imgFavorite.setImageResource(R.drawable.ic_nature)
-            }
+            imgFavorite.setImageResource(
+                if (imageResId != 0) imageResId
+                else when (favorite.category.lowercase()) {
+                    "hotel" -> R.drawable.ic_hotel
+                    "culinary" -> R.drawable.ic_culinary
+                    "culture" -> R.drawable.ic_culture
+                    "souvenir" -> R.drawable.ic_souvenir
+                    else -> R.drawable.ic_nature
+                }
+            )
+
+            root.setOnClickListener { onItemClick(favorite) }
 
             btnDeleteFavorite.setOnClickListener {
-
                 MaterialAlertDialogBuilder(context)
                     .setTitle("Hapus dari Favorites?")
                     .setMessage(
                         "Apakah kamu yakin ingin menghapus " +
-                                "${favorite.destinationName} dari daftar favorit?"
+                            "${favorite.destinationName} dari daftar favorit?"
                     )
-                    .setPositiveButton("Hapus") { _, _ ->
-                        onDelete(favorite)
-                    }
+                    .setPositiveButton("Hapus") { _, _ -> onDelete(favorite) }
                     .setNegativeButton("Batal", null)
                     .show()
             }

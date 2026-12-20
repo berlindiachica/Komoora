@@ -4,13 +4,28 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF">
+    android:background="#F5F9FE">
+
+    <TextView
+        android:id="@+id/tvTutorialBrand"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="20dp"
+        android:text="KOMOORA • EXPLORE NTT"
+        android:textColor="#1685DB"
+        android:textSize="12sp"
+        android:fontFamily="@font/inter"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/tutorialViewPager"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="10dp"
+        app:layout_constraintTop_toBottomOf="@id/tvTutorialBrand"
         app:layout_constraintBottom_toTopOf="@id/dotIndicator"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -19,13 +34,51 @@
         android:id="@+id/dotIndicator"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="32dp"
-        app:dotsColor="#DCDCDC"
+        android:layout_marginBottom="18dp"
+        app:dotsColor="#C9D9EA"
         app:selectedDotColor="#0D3A84"
         app:dotsCornerRadius="10dp"
-        app:dotsSpacing="5dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:dotsSpacing="6dp"
+        app:layout_constraintBottom_toTopOf="@id/layoutTutorialActions"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
+
+    <LinearLayout
+        android:id="@+id/layoutTutorialActions"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="24dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:id="@+id/btnTutorialSkip"
+            android:layout_width="wrap_content"
+            android:layout_height="50dp"
+            android:gravity="center"
+            android:paddingHorizontal="18dp"
+            android:text="Lewati"
+            android:textColor="#0D3A84"
+            android:textSize="14sp"
+            android:fontFamily="@font/inter"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnTutorialNext"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_weight="1"
+            android:backgroundTint="#0D3A84"
+            android:text="Lanjutkan"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:fontFamily="@font/montserrat_bold" />
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

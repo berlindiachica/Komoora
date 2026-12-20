@@ -8,7 +8,9 @@ import com.example.komoora.data.model.TempatTerdekatModel
 import com.example.komoora.databinding.ItemNearbyBinding
 import java.util.Locale
 
-class NearbyAdapter : RecyclerView.Adapter<NearbyAdapter.NearbyViewHolder>() {
+class NearbyAdapter(
+    private val onItemClick: (TempatTerdekatModel) -> Unit
+) : RecyclerView.Adapter<NearbyAdapter.NearbyViewHolder>() {
 
     private val items = mutableListOf<TempatTerdekatModel>()
 
@@ -29,6 +31,8 @@ class NearbyAdapter : RecyclerView.Adapter<NearbyAdapter.NearbyViewHolder>() {
         binding.tvNearbyType.text = item.tipe
         binding.tvNearbyName.text = item.nama
         binding.tvNearbyAddress.text = item.alamat
+        binding.root.setOnClickListener { onItemClick(item) }
+        binding.root.isClickable = true
 
         if (item.jarakKm != null) {
             binding.tvNearbyDistance.text =

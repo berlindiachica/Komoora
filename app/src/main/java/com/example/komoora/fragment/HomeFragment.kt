@@ -20,15 +20,13 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.komoora.activity.KategoriActivity
 import android.widget.Toast
+import android.view.inputmethod.EditorInfo
 import androidx.lifecycle.lifecycleScope
 import com.example.komoora.data.AppDatabase
 import com.example.komoora.data.entity.FavoriteEntity
+import com.example.komoora.data.PlaceRepository
 import kotlinx.coroutines.launch
 import android.util.Log
-import androidx.lifecycle.lifecycleScope
-import com.example.komoora.data.api.RetrofitClient
-import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
 
 
 class HomeFragment : Fragment() {
@@ -58,6 +56,11 @@ class HomeFragment : Fragment() {
     ) {
         super.onViewCreated(view, savedInstanceState)
         db = AppDatabase.getInstance(requireContext())
+        val userPrefs = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
+        val displayName = userPrefs.getString("name", null)
+            ?: userPrefs.getString("username", null)
+            ?: "Traveler"
+        binding.tvHello.text = "Hello, ${displayName.substringBefore("@").ifBlank { "Traveler" }}!"
 
         val originalToolbarHeight = binding.toolbar.layoutParams.height
 
@@ -116,12 +119,54 @@ class HomeFragment : Fragment() {
             }
         }
 
+        fun submitHomeSearch() {
+            val query = binding.etSearchDestination.text?.toString()?.trim().orEmpty()
+            if (query.isBlank()) {
+                binding.etSearchDestination.error = "Masukkan nama tempat atau kategori"
+                return
+            }
+            val intent = Intent(requireContext(), com.example.komoora.activity.BaseActivity::class.java).apply {
+                putExtra("home_search_query", query)
+                putExtra("open_explore", true)
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            }
+            startActivity(intent)
+        }
+        binding.etSearchDestination.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH ||
+                actionId == EditorInfo.IME_ACTION_DONE ||
+                actionId == EditorInfo.IME_NULL
+            ) {
+                submitHomeSearch()
+                true
+            } else false
+        }
+        binding.searchContainer.setOnClickListener {
+            binding.etSearchDestination.requestFocus()
+            val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+            imm.showSoftInput(binding.etSearchDestination, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+        }
+        binding.etSearchDestination.setOnClickListener {
+            binding.etSearchDestination.requestFocus()
+        }
+
         // Membuka halaman DetailActivity
         binding.cardLabuanBajo.setOnClickListener {
             DestinationNavigation.openDetail(
                 requireContext(),
                 "labuan_bajo"
             )
+        }
+
+        // Setiap kartu rekomendasi membuka halaman detail sesuai slug katalog.
+        binding.cardRecommendationKomodo.setOnClickListener {
+            DestinationNavigation.openDetail(requireContext(), "pulau_komodo")
+        }
+        binding.cardRecommendationCave.setOnClickListener {
+            DestinationNavigation.openDetail(requireContext(), "bolok_crystal_cave")
+        }
+        binding.cardRecommendationWaterfall.setOnClickListener {
+            DestinationNavigation.openDetail(requireContext(), "oenesu_waterfall")
         }
 
 //        // Tombol favorit
@@ -171,74 +216,32 @@ class HomeFragment : Fragment() {
         binding.btnSouvenir.setOnClickListener {
             bukaKategori(4)
         }
-        testSupabaseWisata()
-        testSupabaseNearby()
+        loadPopularPlaceFromSupabase()
     }
 
-    private fun testSupabaseNearby() {
+    private fun loadPopularPlaceFromSupabase() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val nearbyList =
-                    RetrofitClient.service.getTempatTerdekat(
-                        apiKey = RetrofitClient.API_KEY,
-                        wisataIdFilter = "eq.1"
-                    )
+                val place = PlaceRepository().getPlaceBySlug("labuan_bajo")
+                    ?: return@launch
 
-                Log.d(
-                    "KOMOORA_NEARBY",
-                    "Berhasil mengambil ${nearbyList.size} rekomendasi"
+                binding.tvPopularDestinationName.text = place.nama
+                binding.tvPopularDestinationLocation.text =
+                    place.lokasiLabel ?: place.alamat ?: "Lokasi belum tersedia"
+
+                val imageId = resources.getIdentifier(
+                    place.imageName,
+                    "drawable",
+                    requireContext().packageName
                 )
-
-                nearbyList.forEach { tempat ->
-                    Log.d(
-                        "KOMOORA_NEARBY",
-                        "Nama: ${tempat.nama} | " +
-                                "Tipe: ${tempat.tipe} | " +
-                                "Alamat: ${tempat.alamat}"
-                    )
+                if (imageId != 0) {
+                    binding.imgPopularDestination.setImageResource(imageId)
                 }
-
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
-                Log.e(
-                    "KOMOORA_NEARBY",
-                    "Gagal mengambil rekomendasi",
-                    e
-                )
+                Log.e("KOMOORA_CATALOG", "Gagal memuat destinasi populer", e)
             }
         }
     }
-
-    private fun testSupabaseWisata() {
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val wisataList = RetrofitClient.service.getWisata(
-                    apiKey = RetrofitClient.API_KEY
-                )
-
-                Log.d(
-                    "KOMOORA_API",
-                    "Berhasil mengambil ${wisataList.size} data wisata"
-                )
-
-                wisataList.forEach { wisata ->
-                    Log.d(
-                        "KOMOORA_API",
-                        "ID: ${wisata.id} | Nama: ${wisata.nama} | Kategori: ${wisata.kategori}"
-                    )
-                }
-
-            } catch (e: Exception) {
-                Log.e(
-                    "KOMOORA_API",
-                    "Gagal mengambil data wisata",
-                    e
-                )
-            }
-        }
-    }
-
 
     private fun updateFavoriteIcon() {
 
